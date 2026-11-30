@@ -1,0 +1,37 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Bazel
+        uses: bazel-contrib/setup-bazel@0.19.2
+
+      - name: Build TestDPC
+        run: bazel build testdpc
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TestDPC-Password-Protected
+          path: bazel-bin/**/*.apk
+          retention-days: 30
