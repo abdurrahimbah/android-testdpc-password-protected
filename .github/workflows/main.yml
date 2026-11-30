@@ -1,10 +1,11 @@
-name: Build Android APK
+
+name: Build TestDPC APK
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - master
-  workflow_dispatch:
 
 jobs:
   build:
@@ -14,17 +15,12 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Set up JDK
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Set up Bazel
         uses: bazel-contrib/setup-bazel@0.19.2
+        with:
+          bazelisk-cache: true
+          disk-cache: true
+          repository-cache: true
 
       - name: Build TestDPC
         run: bazel build testdpc
@@ -32,6 +28,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TestDPC-Password-Protected
+          name: TestDPC-APK
           path: bazel-bin/**/*.apk
-          retention-days: 30
